@@ -11,6 +11,6 @@ public class RegisterIoCDependencyActionsStop : ICommand
                 var cmdType = (string)args[1];
                 return new StopCommand(gameObject, cmdType);
             })
-        );
+        ).Execute();
     }
 }

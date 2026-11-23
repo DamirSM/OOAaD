@@ -1,49 +1,35 @@
-using System.Collections.Concurrent;
+namespace SpaceBattle.Lib;
 
-namespace SpaceBattle.Lib
+public static class Ioc
 {
-    public static class Ioc
+    static Ioc() => new App.Scopes.InitCommand().Execute();
+
+    public static T Resolve<T>(string key, params object[] args)
     {
-        private static readonly ConcurrentDictionary<string, Func<object[], object>> _strategies = new();
+        var value = App.Ioc.Resolve<object>(key, args);
+        if (typeof(T) == typeof(ICommand) && value is App.ICommand native)
+            return (T)(object)new NativeCommand(native);
+        return (T)value;
+    }
 
-        static Ioc()
-        {
-            _strategies["IoC.Register"] = args =>
-            {
-                var key = (string)args[0];
-                var strategy = (Func<object[], object>)args[1];
-                _strategies[key] = strategy;
-                return new RegisterCommand(key, strategy);
-            };
-        }
+    public static void Register(string key, Func<object[], object> factory) =>
+        Resolve<ICommand>("IoC.Register", key, factory).Execute();
 
-        public static void Unregister(string key)
-        {
-            _strategies.TryRemove(key, out _);
-        }
+    public static object CurrentScope => Resolve<object>("IoC.Scope.Current");
+    public static object CreateScope() => Resolve<object>("IoC.Scope.Create", CurrentScope);
+    public static IDisposable Enter(object scope) => new ScopeLease(scope);
 
-        public static T Resolve<T>(string key, params object[] args)
-        {
-            if (_strategies.TryGetValue(key, out var strategy))
-            {
-                return (T)strategy(args);
-            }
-            throw new ArgumentException($"Unknown IoC dependency key {key}");
-        }
+    private sealed class NativeCommand(App.ICommand command) : ICommand
+    {
+        public void Execute() => command.Execute();
+    }
 
-        private class RegisterCommand : ICommand
-        {
-            private readonly string _key;
-            private readonly Func<object[], object> _strategy;
-            public RegisterCommand(string key, Func<object[], object> strategy)
-            {
-                _key = key;
-                _strategy = strategy;
-            }
-            public void Execute()
-            {
-                _strategies[_key] = _strategy;
-            }
-        }
+    private sealed class ScopeLease : IDisposable
+    {
+        private readonly object _previous = CurrentScope;
+        public ScopeLease(object scope) => Set(scope);
+        public void Dispose() => Set(_previous);
+        private static void Set(object scope) =>
+            App.Ioc.Resolve<App.ICommand>("IoC.Scope.Current.Set", scope).Execute();
     }
 }

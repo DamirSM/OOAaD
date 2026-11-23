@@ -1,11 +1,11 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Moq;                         
 using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 using SpaceBattle.Lib.Interfaces;       
 using Xunit;
 
-public class RegisterIoCDependencyActionsStopTests
+public class RegisterIoCDependencyActionsStopTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void RegisterIoCDependencyActionsStop_Should_Resolve()

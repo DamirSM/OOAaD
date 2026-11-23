@@ -4,42 +4,19 @@ namespace SpaceBattle.Lib.Command;
 
 public class PrepareCollisionDataCommand : ICommand
 {
-    private class CircleDto
+    internal static Dictionary<string, IReadOnlyList<Circle>> DefaultShapes() => new()
     {
-        public int[] Center { get; set; } = Array.Empty<int>();  
-        public double Radius { get; set; }
-    }
-
-    private class CollisionDataDto
-    {
-        public string Type { get; set; } = string.Empty;  
-        public List<CircleDto> LocalCircles { get; set; } = new();  
-    }
+        ["Ship"] = new Circle[] { new(new Vector(0, 0), 1.5), new(new Vector(1, 0), 0.8), new(new Vector(-1, 0), 0.8) },
+        ["Torpedo"] = new Circle[] { new(new Vector(0, 0), 0.5) }
+    };
 
     public void Execute()
     {
-        var data = new List<CollisionDataDto>
+        var data = DefaultShapes().Select(pair => new
         {
-            new CollisionDataDto
-            {
-                Type = "Ship",
-                LocalCircles = new List<CircleDto>
-                {
-                    new CircleDto { Center = new int[] { 0, 0 }, Radius = 1.5 },
-                    new CircleDto { Center = new int[] { 1, 0 }, Radius = 0.8 },
-                    new CircleDto { Center = new int[] { -1, 0 }, Radius = 0.8 }
-                }
-            },
-            new CollisionDataDto
-            {
-                Type = "Torpedo",
-                LocalCircles = new List<CircleDto>
-                {
-                    new CircleDto { Center = new int[] { 0, 0 }, Radius = 0.5 }
-                }
-            }
-        };
-        string json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
-        File.WriteAllText("collision_data.json", json);
+            Type = pair.Key,
+            LocalCircles = pair.Value.Select(circle => new { Center = circle.Center.Coordinates, circle.Radius })
+        });
+        File.WriteAllText("collision_data.json", JsonSerializer.Serialize(data));
     }
 }

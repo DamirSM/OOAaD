@@ -1,33 +1,20 @@
-﻿namespace SpaceBattle.Lib;
+namespace SpaceBattle.Lib;
 
-public class RotateCommand : ICommand
+public class RotateCommand(IRotatingObject rotatingObject, bool reverse = false) : ICommand
 {
-    private readonly IRotatingObject RotatingObject;
-
-    public RotateCommand(IRotatingObject rotatingObject)
-    {
-        RotatingObject = rotatingObject;
-    }
-
     public void Execute()
     {
-        if (RotatingObject.Angle == null)
-        {
-            throw new InvalidOperationException("Cannot get angle");
-        }
-
-        if (RotatingObject.AngularVelocity == null)
-        {
-            throw new InvalidOperationException("Cannot get angular velocity");
-        }
-
+        var heading = rotatingObject.Angle ?? throw new InvalidOperationException("Cannot get angle");
+        var step = rotatingObject.AngularVelocity ?? throw new InvalidOperationException("Cannot get angular velocity");
+        if (reverse) step = new Angle(-step.Numerator, step.Denominator);
+        var next = heading + step;
         try
         {
-            RotatingObject.Angle = RotatingObject.Angle + RotatingObject.AngularVelocity;
+            rotatingObject.Angle = next;
         }
-        catch
+        catch (Exception ex)
         {
-            throw new InvalidOperationException("Cannot change angle");
+            throw new InvalidOperationException("Cannot change angle", ex);
         }
     }
 }

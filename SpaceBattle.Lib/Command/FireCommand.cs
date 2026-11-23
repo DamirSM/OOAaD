@@ -20,21 +20,30 @@ public class FireCommand : ICommand
         var angle = rotatingShip.Angle
             ?? throw new InvalidOperationException("Ship angle is null");
 
-        double angleRad = angle;
-        int vx = (int)Math.Round(Math.Cos(angleRad));
-        int vy = (int)Math.Round(Math.Sin(angleRad));
-        var velocity = new Vector(vx, vy);
+        var velocity = Ioc.Resolve<Vector>("Fire.Velocity", angle, _ship);
 
+        var torpedoId = Guid.NewGuid();
         var torpedo = new Dictionary<string, object>
         {
             ["Position"] = shipPos,
             ["Velocity"] = velocity,
-            ["Receiver"] = new CommandReceiver()
+            ["Id"] = torpedoId,
+            ["Type"] = "Torpedo",
+            ["Receiver"] = Ioc.Resolve<ICommandReceiver>("Game.Receiver", torpedoId)
         };
-        var torpedoId = Guid.NewGuid();
 
+        if (_ship.TryGetValue("Id", out var ownerId))
+            torpedo["OwnerId"] = ownerId;
         Ioc.Resolve<ICommand>("Game.Registry.Add", torpedoId, torpedo).Execute();
 
-        Ioc.Resolve<ICommand>("Actions.Start", torpedo, "Move").Execute();
+        try
+        {
+            Ioc.Resolve<ICommand>("Actions.Start", torpedo, "Move").Execute();
+        }
+        catch
+        {
+            Ioc.Resolve<ICommand>("Game.Registry.Delete", torpedoId).Execute();
+            throw;
+        }
     }
 }

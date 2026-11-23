@@ -5,12 +5,10 @@ namespace SpaceBattle.Tests;
 
 public class RotateCommandTests
 {
-    private static void SetDefaultDenominator() => Angle.Denominator = 8;
 
     [Fact]
     public void Execute_ValidAngleAndVelocity_UpdatesAngleTo90Degrees()
     {
-        SetDefaultDenominator();
         var initialAngle = new Angle(1, 8);
         var angularVelocity = new Angle(1, 8);
         var expectedAngle = new Angle(2, 8);
@@ -39,7 +37,6 @@ public class RotateCommandTests
     [Fact]
     public void Execute_CannotGetAngularVelocity_ThrowsInvalidOperationException()
     {
-        SetDefaultDenominator();
         var mock = new Mock<IRotatingObject>();
         mock.Setup(x => x.Angle).Returns(new Angle(1, 8));
         mock.Setup(x => x.AngularVelocity).Returns((Angle?)null);
@@ -52,7 +49,6 @@ public class RotateCommandTests
     [Fact]
     public void Execute_CannotChangeAngle_ThrowsInvalidOperationException()
     {
-        SetDefaultDenominator();
         var initialAngle = new Angle(1, 8);
         var angularVelocity = new Angle(1, 8);
 

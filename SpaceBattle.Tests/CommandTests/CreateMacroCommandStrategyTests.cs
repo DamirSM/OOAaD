@@ -2,7 +2,7 @@ using Xunit;
 using Moq;
 using SpaceBattle.Lib;
 
-public class CeateMacroCommandStrategyTestsTests
+public class CreateMacroCommandStrategyTestsTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void Resolve_Should_Create_And_Execute_MacroCommand()
@@ -36,7 +36,7 @@ public class CeateMacroCommandStrategyTestsTests
         var strategy = new CreateMacroCommandStrategy("Specs.Macro.Missing");
 
         // Act + Assert
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Throws<Exception>(() =>
         {
             strategy.Resolve(Array.Empty<object>());
         });

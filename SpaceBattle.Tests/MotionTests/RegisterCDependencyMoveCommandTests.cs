@@ -3,11 +3,10 @@ using SpaceBattle.Lib;
 
 namespace SpaceBattle.Tests
 {
-    public class RegisterIoCDependencyMoveCommandTests
+    public class RegisterIoCDependencyMoveCommandTests : SpaceBattle.Tests.ScopedTest
     {
         public RegisterIoCDependencyMoveCommandTests()
         {
-            new InitScopeBasedIoCImplementationCommand().Execute();
         }
 
         [Fact]

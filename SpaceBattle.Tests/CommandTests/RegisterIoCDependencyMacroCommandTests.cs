@@ -4,7 +4,8 @@ using SpaceBattle.Lib;
 
 
 namespace SpaceBattle.Tests;
-public class RegisterIoCDependencyMacroCommandTests{
+public class RegisterIoCDependencyMacroCommandTests : SpaceBattle.Tests.ScopedTest
+{
     [Fact]
     public void Macro_Dependency_Should_Be_Resolved()
     {

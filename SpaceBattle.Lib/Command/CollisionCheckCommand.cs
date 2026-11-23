@@ -20,6 +20,9 @@ public class CollisionCheckCommand : ICommand
         var registry = Ioc.Resolve<Dictionary<Guid, IDictionary<string, object>>>("Game.Registry");
         var myCircles = Ioc.Resolve<IReadOnlyList<Circle>>("Collision.Shape", _objectType);
 
+        registry.TryGetValue(_objectId, out var item);
+        double? earliest = null;
+        Guid target = default;
         foreach (var kvp in registry)
         {
             if (kvp.Key == _objectId)
@@ -28,19 +31,22 @@ public class CollisionCheckCommand : ICommand
             }
 
             var other = kvp.Value;
+            if (item != null && (CollisionCheckAllCommand.IsOwner(item, other) || CollisionCheckAllCommand.IsOwner(other, item)))
+                continue;
             string otherType = (string)other["Type"];
             var otherCircles = Ioc.Resolve<IReadOnlyList<Circle>>("Collision.Shape", otherType);
 
             Vector otherPos = (Vector)other["Position"];
-            bool collision = CollisionDetector.CheckCollision(
+            var time = CollisionDetector.FirstContact(
                 _oldPosition, _newPosition, myCircles,
                 otherPos, otherPos, otherCircles);
 
-            if (collision)
+            if (time.HasValue && (!earliest.HasValue || time < earliest))
             {
-                Ioc.Resolve<ICommand>("Collision.Handle", _objectId, kvp.Key).Execute();
-                break;
+                target = kvp.Key;
+                earliest = time;
             }
         }
+        if (earliest.HasValue) Ioc.Resolve<ICommand>("Collision.Handle", _objectId, target).Execute();
     }
 }

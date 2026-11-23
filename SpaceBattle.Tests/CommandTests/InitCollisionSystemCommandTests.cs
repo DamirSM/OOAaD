@@ -1,14 +1,13 @@
-﻿using SpaceBattle.Lib;
+using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 
 namespace SpaceBattle.Tests;
 
-public class InitCollisionSystemCommandTests
+public class InitCollisionSystemCommandTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void Execute_CreatesCollisionDataFile()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
         string jsonPath = "collision_data.json";
         if (File.Exists(jsonPath))
         {
@@ -29,7 +28,6 @@ public class InitCollisionSystemCommandTests
     [Fact]
     public void Execute_RegistersAllDependencies()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
         var initCmd = new InitCollisionSystemCommand();
 
         initCmd.Execute();

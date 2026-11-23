@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Moq;
 using SpaceBattle.Lib;
@@ -6,16 +6,8 @@ using SpaceBattle.Lib.Command;
 using SpaceBattle.Lib.Interfaces;
 using Xunit;
 
-public class RegisterIoCDependencyActionsStartTests : IDisposable
+public class RegisterIoCDependencyActionsStartTests : SpaceBattle.Tests.ScopedTest
 {
-    private static readonly string[] KeysToClean =
-    {
-        "Specs.Move",
-        "Commands.Move",
-        "Commands.CommandInjectable",
-        "Macro.Move",
-        "Actions.Start"
-    };
 
     [Fact]
     public void RegisterIoCDependencyActionsStart_Should_Resolve_And_Execute_Without_Errors()
@@ -31,13 +23,7 @@ public class RegisterIoCDependencyActionsStartTests : IDisposable
         Ioc.Resolve<ICommand>("IoC.Register", "Commands.CommandInjectable",
             (Func<object[], object>)(_ => new CommandInjectableCommand())).Execute();
 
-        Ioc.Resolve<ICommand>("IoC.Register", "Macro.Move",
-            (Func<object[], object>)(args =>
-            {
-                var cmd = (ICommand)args[0];
-                var send = (ICommand)args[1];
-                return new MacroCommand(new ICommand[] { cmd, send });
-            })).Execute();
+        new RegisterIoCDependencyMacroMoveRotate().Execute();
 
         new RegisterIoCDependencyActionsStart().Execute();
 
@@ -54,14 +40,6 @@ public class RegisterIoCDependencyActionsStartTests : IDisposable
         command.Execute();
     }
 
-    public void Dispose()
-    {
-        foreach (var key in KeysToClean)
-        {
-            Ioc.Unregister(key); // чистка после теста
-        }
-    }
-    
     [Fact]
     public void StartCommand_Constructor_Throws_WhenReceiverKeyMissing()
     {

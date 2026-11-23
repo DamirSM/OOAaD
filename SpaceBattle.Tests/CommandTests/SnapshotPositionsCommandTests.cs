@@ -1,9 +1,9 @@
-﻿using SpaceBattle.Lib;
+using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 
 namespace SpaceBattle.Tests;
 
-public class SnapshotPositionsCommandTests
+public class SnapshotPositionsCommandTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void Execute_SavesPositionsToIoC()
@@ -16,16 +16,15 @@ public class SnapshotPositionsCommandTests
 
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry", (Func<object[], object>)(_ => registry)).Execute();
 
-        Dictionary<Guid, Vector>? snapshot = null;
-        Ioc.Resolve<ICommand>("IoC.Register", "Collision.Snapshot", (Func<object[], object>)(args => snapshot = (Dictionary<Guid, Vector>)args[0])).Execute();
-
+        var storage = new Dictionary<Guid, Vector>();
+        Ioc.Resolve<ICommand>("IoC.Register", "Collision.Snapshot", (object[] _) => storage).Execute();
         var command = new SnapshotPositionsCommand();
 
         // Act
         command.Execute();
 
         // Assert
-        snapshot = Ioc.Resolve<Dictionary<Guid, Vector>>("Collision.Snapshot");
+        var snapshot = Ioc.Resolve<Dictionary<Guid, Vector>>("Collision.Snapshot");
         Assert.NotNull(snapshot);
         Assert.Equal(new Vector(1, 2), snapshot[objId]);
     }
@@ -40,6 +39,8 @@ public class SnapshotPositionsCommandTests
 
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry", (Func<object[], object>)(_ => registry)).Execute();
 
+        var storage = new Dictionary<Guid, Vector>();
+        Ioc.Resolve<ICommand>("IoC.Register", "Collision.Snapshot", (object[] _) => storage).Execute();
         var command = new SnapshotPositionsCommand();
 
         command.Execute();

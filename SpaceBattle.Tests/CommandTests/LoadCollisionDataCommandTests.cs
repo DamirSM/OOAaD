@@ -1,17 +1,16 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 
 namespace SpaceBattle.Tests;
 
-public class LoadCollisionDataCommandTests
+public class LoadCollisionDataCommandTests : SpaceBattle.Tests.ScopedTest
 {
     private const string TestJsonPath = "collision_data.json";
 
     [Fact]
     public void Execute_LoadsValidJson_RegistersShapeResolver()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
 
         var testData = new[]
         {
@@ -44,7 +43,6 @@ public class LoadCollisionDataCommandTests
     [Fact]
     public void Execute_FileNotFound_ThrowsException()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
         if (File.Exists(TestJsonPath))
         {
             File.Delete(TestJsonPath);
@@ -58,7 +56,6 @@ public class LoadCollisionDataCommandTests
     [Fact]
     public void Execute_InvalidJson_ThrowsException()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
         File.WriteAllText(TestJsonPath, "invalid json {");
 
         var command = new LoadCollisionDataCommand();
@@ -71,7 +68,6 @@ public class LoadCollisionDataCommandTests
     [Fact]
     public void Execute_DeserializedDataIsNull_ThrowsException()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
         File.WriteAllText(TestJsonPath, "null");
 
         var command = new LoadCollisionDataCommand();

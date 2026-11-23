@@ -1,4 +1,4 @@
-﻿namespace SpaceBattle.Lib
+namespace SpaceBattle.Lib
 {
     public class RegisterIoCDependencyRotateCommand : ICommand
     {
@@ -8,7 +8,10 @@
                 {
                     var rotatingObject = args[0];
                     var rotatable = Ioc.Resolve<IRotatingObject>("Adapters.IRotatingObject", rotatingObject);
-                    return new RotateCommand(rotatable);
+                    int direction = args.Length == 1 ? 1 : (int)args[1];
+                    if (direction != 1 && direction != -1)
+                        throw new ArgumentOutOfRangeException(nameof(direction));
+                    return new RotateCommand(rotatable, reverse: direction == -1);
                 }
             ).Execute();
         }

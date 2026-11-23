@@ -1,8 +1,8 @@
-﻿using SpaceBattle.Lib;
+using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 using SpaceBattle.Lib.Interfaces;
 
-public class RegisterDependencyCommandInjectableCommandTests
+public class RegisterDependencyCommandInjectableCommandTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void Register_And_Resolve_Should_Work_Without_Exceptions()

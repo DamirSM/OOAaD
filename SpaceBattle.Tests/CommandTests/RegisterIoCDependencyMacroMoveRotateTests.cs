@@ -2,7 +2,7 @@ using Xunit;
 using Moq;
 using SpaceBattle.Lib;
 
-public class RegisterIoCDependencyMacroMoveRotateTests
+public class RegisterIoCDependencyMacroMoveRotateTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void Macro_Move_Should_Be_Resolved_And_Executed()

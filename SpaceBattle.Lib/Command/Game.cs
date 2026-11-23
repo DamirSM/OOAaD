@@ -17,11 +17,13 @@ namespace SpaceBattle.Lib.Command
         public void Execute()
         {
             _stopwatch.Reset();
-            Ioc.Resolve<ICommand>("Scopes.Current.Set", _scope).Execute();
+            using var scope = Ioc.Enter(_scope);
 
             var commandsTime = Ioc.Resolve<TimeSpan>("Command.Time");
 
-            while (Ioc.Resolve<Func<int>>("Game.Queue.Count")() > 0 && _stopwatch.Elapsed <= commandsTime)
+            var count = Ioc.Resolve<Func<int>>("Game.Queue.Count");
+            int remaining = count();
+            while (remaining-- > 0 && count() > 0 && _stopwatch.Elapsed <= commandsTime)
             {
                 _stopwatch.Start();
                 var cmd = Ioc.Resolve<ICommand>("Game.Queue.Take");

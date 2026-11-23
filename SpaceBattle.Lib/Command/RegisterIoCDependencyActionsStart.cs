@@ -11,6 +11,6 @@ public class RegisterIoCDependencyActionsStart : ICommand
                 var cmdType = (string)args[1];
                 return new StartCommand(gameObject, cmdType);
             })
-        );
+        ).Execute();
     }
 }

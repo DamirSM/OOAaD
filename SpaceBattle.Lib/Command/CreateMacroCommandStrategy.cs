@@ -18,7 +18,7 @@ public class CreateMacroCommandStrategy
             throw new Exception("Spec not found or empty");
 
         var commands = commandNames
-            .Select(name => Ioc.Resolve<ICommand>(name))
+            .Select(name => Ioc.Resolve<ICommand>(name, args))
             .ToArray();
         return new MacroCommand(commands);
     }

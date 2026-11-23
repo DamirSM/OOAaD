@@ -6,7 +6,7 @@ using SpaceBattle.Lib.Interfaces;
 
 namespace SpaceBattle.Tests;
 
-public class DestroyObjectsCommandTests
+public class DestroyObjectsCommandTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void Execute_CallsDeleteForBothIds()

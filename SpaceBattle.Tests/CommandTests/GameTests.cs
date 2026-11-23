@@ -7,7 +7,7 @@ using SpaceBattle.Lib.Interfaces;
 
 namespace SpaceBattle.Tests.CommandTests
 {
-    public class GameTests
+    public class GameTests : SpaceBattle.Tests.ScopedTest
     {
         private readonly object _scope;
         private readonly Mock<ICommand> _cmd1;
@@ -18,15 +18,7 @@ namespace SpaceBattle.Tests.CommandTests
 
         public GameTests()
         {
-            Ioc.Resolve<ICommand>("IoC.Register", "Scopes.Root", (object[] args) => new object()).Execute();
-            Ioc.Resolve<ICommand>("IoC.Register", "Scopes.New", (object[] args) => new object()).Execute();
-            Ioc.Resolve<ICommand>("IoC.Register", "Scopes.Current.Set", (object[] args) =>
-            {
-                return new EmptyCommand();
-            }).Execute();
-
-            _scope = Ioc.Resolve<object>("Scopes.New", Ioc.Resolve<object>("Scopes.Root"));
-            Ioc.Resolve<ICommand>("Scopes.Current.Set", _scope).Execute();
+            _scope = Ioc.CurrentScope;
 
             _cmd1 = new Mock<ICommand>();
             _cmd2 = new Mock<ICommand>();

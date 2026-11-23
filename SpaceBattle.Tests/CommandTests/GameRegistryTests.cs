@@ -5,15 +5,12 @@ using SpaceBattle.Tests;
 
 namespace SpaceBattle.Tests;
 
-public class GameRegistryTests
+public class GameRegistryTests : SpaceBattle.Tests.ScopedTest
 {
     public GameRegistryTests()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
         new RegisterIoCDependencyGameRegistry().Execute();
 
-        var newScope = Ioc.Resolve<object>("Scopes.New", Ioc.Resolve<object>("Scopes.Root"));
-        Ioc.Resolve<ICommand>("Scopes.Current.Set", newScope).Execute();
     }
 
     [Fact]

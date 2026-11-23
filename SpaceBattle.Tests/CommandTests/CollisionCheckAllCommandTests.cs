@@ -1,16 +1,15 @@
-﻿using SpaceBattle.Lib;
+using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 
 namespace SpaceBattle.Tests;
 
-public class CollisionCheckAllCommandTests
+public class CollisionCheckAllCommandTests : SpaceBattle.Tests.ScopedTest
 {
     private readonly SpatialGrid _grid;
     private readonly Dictionary<Guid, IDictionary<string, object>> _registry;
 
     public CollisionCheckAllCommandTests()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
 
         _registry = new Dictionary<Guid, IDictionary<string, object>>();
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry",

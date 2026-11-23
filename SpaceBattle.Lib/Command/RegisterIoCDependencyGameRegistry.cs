@@ -6,15 +6,9 @@ public class RegisterIoCDependencyGameRegistry : ICommand
 {
     public void Execute()
     {
+        var registry = new Dictionary<Guid, IDictionary<string, object>>();
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry",
-            (Func<object[], object>)(args =>
-            {
-                var currentScope = Ioc.Resolve<Dictionary<string, object>>("Scopes.Current");
-                if (!currentScope.ContainsKey("GameRegistry"))
-                    currentScope["GameRegistry"] = new Dictionary<Guid, IDictionary<string, object>>();
-                return currentScope["GameRegistry"];
-            })
-        ).Execute();
+            (object[] _) => registry).Execute();
 
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry.Add",
             (Func<object[], object>)(args =>

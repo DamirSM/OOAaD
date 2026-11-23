@@ -7,7 +7,7 @@ using SpaceBattle.Lib.Interfaces;
 
 namespace SpaceBattle.Tests.CommandTests
 {
-    public class RegisterIoCDependencyAuthCheckTests
+    public class RegisterIoCDependencyAuthCheckTests : SpaceBattle.Tests.ScopedTest
     {
         [Fact]
         public void RegisterIoCDependencyAuthCheck_Successfully_Registers_Dependency()

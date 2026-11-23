@@ -23,19 +23,35 @@ public class StartCommand : ICommand
 
     public void Execute()
     {
-        var cmd = Ioc.Resolve<ICommand>($"Commands.{_cmdType}", _gameObject);
+        string key = $"repeatable{_cmdType}";
+        if (_gameObject.ContainsKey(key))
+            throw new InvalidOperationException($"Operation {_cmdType} is already active.");
 
-        var injectable = (ICommandInjectable)Ioc.Resolve<ICommand>("Commands.CommandInjectable");
-
-        var send = new SendCommand((ICommand)injectable, _receiver);
-
-        var macro = Ioc.Resolve<ICommand>($"Macro.{_cmdType}", cmd, send);
-
-        injectable.Inject(macro);
-
-        _gameObject[$"repeatable{_cmdType}"] = injectable;
-
-        var sendCommand = new SendCommand(macro, _receiver);
-        sendCommand.Execute();
+        var step = Ioc.Resolve<ICommand>($"Macro.{_cmdType}", _gameObject);
+        var handle = Ioc.Resolve<ICommand>("Commands.CommandInjectable");
+        var injectable = (ICommandInjectable)handle;
+        var repeat = new SendCommand(handle, _receiver);
+        var guardedStep = new DelegateCommand(() =>
+        {
+            try { step.Execute(); }
+            catch
+            {
+                injectable.Inject(new EmptyCommand());
+                _gameObject.Remove(key);
+                throw;
+            }
+        });
+        injectable.Inject(new MacroCommand(new ICommand[] { guardedStep, repeat }));
+        _gameObject[key] = handle;
+        try
+        {
+            _receiver.Receive(handle);
+        }
+        catch
+        {
+            injectable.Inject(new EmptyCommand());
+            _gameObject.Remove(key);
+            throw;
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Reference Include="core" HintPath="../vendor/IoC/core.dll" />
+    <Reference Include="scopes" HintPath="../vendor/IoC/scopes.dll" />
+  </ItemGroup>
 </Project>

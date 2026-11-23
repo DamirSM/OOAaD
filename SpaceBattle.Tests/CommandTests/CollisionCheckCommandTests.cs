@@ -1,24 +1,19 @@
-﻿using Moq;
+using Moq;
 using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 
 namespace SpaceBattle.Tests;
 
-public class CollisionCheckCommandTests
+public class CollisionCheckCommandTests : SpaceBattle.Tests.ScopedTest
 {
     private readonly Dictionary<Guid, IDictionary<string, object>> _registry;
 
     public CollisionCheckCommandTests()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
 
         _registry = new Dictionary<Guid, IDictionary<string, object>>();
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry",
             (Func<object[], object>)(_ => _registry)).Execute();
-
-        // Регистрируем обработчик коллизий
-        Ioc.Resolve<ICommand>("IoC.Register", "Collision.Handle",
-            (Func<object[], object>)(args => new DestroyObjectsCommand((Guid)args[0], (Guid)args[1]))).Execute();
 
         Ioc.Resolve<ICommand>("IoC.Register", "Game.Registry.Delete",
             (Func<object[], object>)(args => new Mock<ICommand>().Object)).Execute();

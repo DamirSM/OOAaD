@@ -1,9 +1,9 @@
-﻿using Moq;
+using Moq;
 using SpaceBattle.Lib;
 using SpaceBattle.Lib.Command;
 using SpaceBattle.Lib.Interfaces;
 
-public class RegisterIoCDependencySendCommandTests
+public class RegisterIoCDependencySendCommandTests : SpaceBattle.Tests.ScopedTest
 {
     [Fact]
     public void RegisterIoCDependencySendCommand_Should_Resolve_SendCommand()

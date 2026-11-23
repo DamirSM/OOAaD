@@ -12,6 +12,6 @@ public class RegisterIoCDependencySendCommand : ICommand
                 var command = (ICommand)args[0];
                 var receiver = (ICommandReceiver)args[1];
                 return new SendCommand(command, receiver);
-            }));
+            })).Execute();
     }
 }

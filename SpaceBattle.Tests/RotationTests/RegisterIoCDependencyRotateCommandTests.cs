@@ -1,14 +1,12 @@
-﻿using Moq;
+using Moq;
 using SpaceBattle.Lib;
 
 namespace SpaceBattle.Tests;
 
-public class RegisterIoCDependencyRotateCommandTests
+public class RegisterIoCDependencyRotateCommandTests : SpaceBattle.Tests.ScopedTest
 {
     public RegisterIoCDependencyRotateCommandTests()
     {
-        new InitScopeBasedIoCImplementationCommand().Execute();
-        Angle.Denominator = 8;
     }
 
     [Fact]

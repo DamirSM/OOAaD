@@ -1,4 +1,3 @@
-﻿
 namespace SpaceBattle.Lib;
 
 public class Vector
@@ -30,7 +29,7 @@ public class Vector
         }
 
         var resultCoordinates = vector1.Coordinates
-            .Select((c, index) => c + vector2.Coordinates[index])
+            .Select((c, index) => checked(c + vector2.Coordinates[index]))
             .ToArray();
 
         return new Vector(resultCoordinates);
